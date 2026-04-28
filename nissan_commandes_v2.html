@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Nissan">
+<meta name="theme-color" content="#C3272B">
+<link rel="manifest" id="manifestLink">
+<title>Nissan Commandes</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f4f4f4;color:#1a1a1a;overscroll-behavior:none;-webkit-font-smoothing:antialiased;}
+.header{background:#C3272B;color:white;padding:env(safe-area-inset-top,0) 0 0;position:sticky;top:0;z-index:100;}
+.header-inner{padding:12px 16px 0;}
+.header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.logo{font-size:16px;font-weight:700;letter-spacing:0.3px;}
+.sync-btn{background:rgba(255,255,255,0.2);border:none;color:white;padding:7px 14px;border-radius:20px;font-size:12px;cursor:pointer;font-weight:500;}
+.tabs{display:flex;gap:4px;padding-bottom:12px;}
+.tab{flex:1;text-align:center;padding:8px 4px;font-size:13px;border-radius:8px;cursor:pointer;border:none;background:rgba(255,255,255,0.15);color:rgba(255,255,255,0.9);font-weight:500;}
+.tab.active{background:white;color:#C3272B;font-weight:700;}
+.page{display:none;padding:12px 16px 100px;}
+.page.active{display:block;}
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px;}
+.stat-card{background:white;border-radius:12px;padding:12px 14px;border:0.5px solid #e8e8e8;}
+.stat-label{font-size:11px;color:#999;margin-bottom:4px;}
+.stat-num{font-size:28px;font-weight:700;}
+.stat-num.red{color:#C3272B;}
+.stat-num.orange{color:#d97706;}
+.stat-num.green{color:#16a34a;}
+.search-row{display:flex;gap:8px;margin-bottom:8px;}
+.search-row input{flex:1;padding:11px 14px;border:0.5px solid #ddd;border-radius:10px;font-size:14px;background:white;-webkit-appearance:none;color:#1a1a1a;}
+.search-row input:focus{outline:none;border-color:#C3272B;}
+.scan-btn-sm{background:#C3272B;color:white;border:none;border-radius:10px;padding:11px 16px;font-size:13px;cursor:pointer;font-weight:600;}
+.filter-row{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px;scrollbar-width:none;}
+.filter-row::-webkit-scrollbar{display:none;}
+.chip{padding:7px 13px;font-size:12px;border-radius:20px;border:0.5px solid #ddd;cursor:pointer;white-space:nowrap;background:white;color:#666;font-weight:500;}
+.chip.active{background:#C3272B;color:white;border-color:#C3272B;}
+.onglet-row{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:10px;scrollbar-width:none;}
+.onglet-row::-webkit-scrollbar{display:none;}
+.och{padding:5px 11px;font-size:11px;border-radius:20px;border:0.5px solid #ddd;cursor:pointer;white-space:nowrap;background:white;color:#777;}
+.och.active{background:#1a1a1a;color:white;border-color:#1a1a1a;}
+.card{background:white;border-radius:12px;padding:12px 14px;margin-bottom:8px;cursor:pointer;border:0.5px solid #e8e8e8;}
+.card:active{opacity:0.85;}
+.card.urgent{border-left:3px solid #C3272B;border-radius:0 12px 12px 0;}
+.card-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:5px;gap:8px;}
+.ref{font-size:14px;font-weight:700;font-family:monospace;color:#1a1a1a;word-break:break-all;flex:1;}
+.badge{font-size:10px;padding:3px 9px;border-radius:20px;font-weight:700;white-space:nowrap;flex-shrink:0;}
+.b-cmd{background:#FEF3C7;color:#92400E;}
+.b-recu{background:#DCFCE7;color:#166534;}
+.b-partiel{background:#DBEAFE;color:#1E40AF;}
+.b-urgent{background:#FEE2E2;color:#991B1B;}
+.b-livre{background:#F3E8FF;color:#6B21A8;}
+.b-attente{background:#F1F5F9;color:#475569;}
+.card-or{font-size:12px;color:#999;margin-bottom:4px;}
+.card-meta{display:flex;gap:10px;font-size:11px;color:#bbb;}
+.empty{text-align:center;padding:48px 20px;color:#bbb;font-size:14px;line-height:1.8;}
+.loader{text-align:center;padding:48px 20px;}
+.spinner{width:30px;height:30px;border:3px solid #f0f0f0;border-top-color:#C3272B;border-radius:50%;animation:spin 0.7s linear infinite;margin:0 auto 12px;}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.scan-page{padding:20px 16px;}
+.scan-big-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#C3272B;color:white;border:none;border-radius:16px;padding:28px 20px;width:100%;cursor:pointer;margin-bottom:16px;gap:10px;}
+.scan-big-btn svg{width:48px;height:48px;}
+.scan-big-btn span{font-size:16px;font-weight:700;}
+.scan-big-btn small{font-size:12px;opacity:0.8;}
+.divider{display:flex;align-items:center;gap:10px;margin-bottom:16px;}
+.divider:before,.divider:after{content:'';flex:1;height:0.5px;background:#ddd;}
+.divider span{font-size:12px;color:#aaa;}
+.manual-row{display:flex;gap:8px;margin-bottom:16px;}
+.manual-row input{flex:1;padding:12px 14px;border:0.5px solid #ddd;border-radius:10px;font-size:15px;background:white;-webkit-appearance:none;text-transform:uppercase;font-weight:600;font-family:monospace;color:#1a1a1a;}
+.manual-row input:focus{outline:none;border-color:#C3272B;}
+.go-btn{background:#1a1a1a;color:white;border:none;border-radius:10px;padding:12px 20px;font-size:14px;cursor:pointer;font-weight:600;}
+
+#scannerModal{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:#000;z-index:300;flex-direction:column;}
+#scannerModal.open{display:flex;}
+#scannerVideo{width:100%;height:100%;object-fit:cover;}
+.scanner-overlay{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;}
+.scanner-frame{width:260px;height:180px;border:2px solid white;border-radius:12px;position:relative;}
+.scanner-frame:before{content:'';position:absolute;top:-2px;left:-2px;right:-2px;bottom:-2px;border:2px solid rgba(255,255,255,0.3);border-radius:12px;}
+.scanner-laser{position:absolute;left:10px;right:10px;height:2px;background:#C3272B;top:50%;animation:laser 2s ease-in-out infinite;}
+@keyframes laser{0%,100%{top:10%;}50%{top:88%;}}
+.scanner-hint{color:white;font-size:13px;margin-top:20px;text-align:center;background:rgba(0,0,0,0.5);padding:8px 16px;border-radius:20px;}
+.scanner-close{position:absolute;top:env(safe-area-inset-top,20px);right:16px;background:rgba(0,0,0,0.6);color:white;border:none;width:40px;height:40px;border-radius:20px;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;pointer-events:all;margin-top:10px;}
+.scanner-status{position:absolute;bottom:40px;left:20px;right:20px;background:rgba(0,0,0,0.7);color:white;padding:12px 16px;border-radius:12px;font-size:13px;text-align:center;}
+
+.stats-section{padding:12px 16px 100px;}
+.prog-card{background:white;border-radius:12px;padding:14px;margin-bottom:12px;border:0.5px solid #e8e8e8;}
+.prog-label{font-size:12px;color:#999;margin-bottom:8px;font-weight:500;}
+.prog-bg{height:12px;background:#f0f0f0;border-radius:6px;overflow:hidden;margin-bottom:6px;}
+.prog-fill{height:100%;background:#16a34a;border-radius:6px;transition:width 0.6s ease;}
+.prog-pct{font-size:16px;font-weight:700;color:#16a34a;}
+.wait-card{background:white;border-radius:12px;padding:14px;border:0.5px solid #e8e8e8;}
+.wait-title{font-size:13px;font-weight:700;margin-bottom:10px;}
+.wait-item{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:0.5px solid #f0f0f0;font-size:12px;}
+.wait-item:last-child{border-bottom:none;}
+.wi-ref{font-family:monospace;font-weight:700;color:#1a1a1a;}
+.wi-right{display:flex;gap:6px;align-items:center;color:#999;}
+
+.modal-wrap{display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:200;background:rgba(0,0,0,0.55);align-items:flex-end;}
+.modal-wrap.open{display:flex;}
+.modal{background:white;border-radius:20px 20px 0 0;padding:20px 16px calc(env(safe-area-inset-bottom,0px) + 24px);width:100%;max-height:92vh;overflow-y:auto;}
+.modal-handle{width:40px;height:4px;background:#e0e0e0;border-radius:2px;margin:0 auto 16px;}
+.m-ref{font-size:18px;font-weight:700;font-family:monospace;margin-bottom:2px;}
+.m-desig{font-size:13px;color:#999;margin-bottom:14px;}
+.m-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px;}
+.m-item .ml{font-size:11px;color:#999;margin-bottom:2px;font-weight:500;}
+.m-item .mv{font-size:14px;font-weight:600;}
+.sec-lbl{font-size:11px;font-weight:700;color:#999;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px;}
+.sopt-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:16px;}
+.sopt{padding:12px;border:0.5px solid #e0e0e0;border-radius:10px;font-size:13px;cursor:pointer;text-align:center;color:#666;background:white;font-weight:500;}
+.sopt.sel{border-color:#C3272B;color:#C3272B;background:#FFF5F5;font-weight:700;}
+.notes-in{width:100%;padding:11px 14px;border:0.5px solid #ddd;border-radius:10px;font-size:13px;margin-bottom:16px;-webkit-appearance:none;color:#1a1a1a;}
+.notes-in:focus{outline:none;border-color:#C3272B;}
+.m-btns{display:flex;gap:8px;}
+.btn-c{flex:1;padding:14px;border:0.5px solid #ddd;border-radius:10px;background:white;color:#666;font-size:14px;cursor:pointer;font-weight:500;}
+.btn-s{flex:2;padding:14px;border:none;border-radius:10px;background:#C3272B;color:white;font-size:14px;font-weight:700;cursor:pointer;}
+
+.toast{position:fixed;top:max(env(safe-area-inset-top,0px),16px);left:50%;transform:translateX(-50%);padding:10px 20px;border-radius:10px;font-size:13px;font-weight:600;z-index:999;opacity:0;transition:opacity 0.25s;pointer-events:none;white-space:nowrap;margin-top:10px;}
+.toast.ok{background:#166534;color:#DCFCE7;}
+.toast.err{background:#991B1B;color:#FEE2E2;}
+.toast.show{opacity:1;}
+</style>
+</head>
+<body>
+
+<div class="header">
+<div class="header-inner">
+  <div class="header-top">
+    <div class="logo">Nissan Commandes</div>
+    <button class="sync-btn" onclick="loadData()">&#8635; Actualiser</button>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="showPage('liste',this)">Liste</button>
+    <button class="tab" onclick="showPage('scan',this)">Scanner</button>
+    <button class="tab" onclick="showPage('stats',this)">Stats</button>
+  </div>
+</div>
+</div>
+
+<div id="toast" class="toast ok"></div>
+
+<div id="page-liste" class="page active">
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-label">En cours</div><div class="stat-num red" id="s-enc">—</div></div>
+    <div class="stat-card"><div class="stat-label">Urgent</div><div class="stat-num orange" id="s-urg">—</div></div>
+  </div>
+  <div class="search-row">
+    <input type="search" id="searchInput" placeholder="Ref, N° OR, client..." oninput="renderList()">
+    <button class="scan-btn-sm" onclick="openScanner()">&#x1F4F7; Scan</button>
+  </div>
+  <div class="filter-row">
+    <div class="chip active" onclick="setFilter(this,'tous')">Tous</div>
+    <div class="chip" onclick="setFilter(this,'COMMANDÉ')">Commandé</div>
+    <div class="chip" onclick="setFilter(this,'REÇU COMPLET')">Reçu</div>
+    <div class="chip" onclick="setFilter(this,'urgent')">Urgent</div>
+    <div class="chip" onclick="setFilter(this,'REÇU PARTIEL')">Partiel</div>
+  </div>
+  <div class="onglet-row" id="ongletRow"></div>
+  <div id="listContainer"><div class="loader"><div class="spinner"></div><div style="color:#999;font-size:13px;">Chargement...</div></div></div>
+</div>
+
+<div id="page-scan" class="page">
+  <div class="scan-page">
+    <button class="scan-big-btn" onclick="openScanner()">
+      <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="4" y="4" width="12" height="12" rx="2" stroke="white" stroke-width="2.5" fill="none"/>
+        <rect x="32" y="4" width="12" height="12" rx="2" stroke="white" stroke-width="2.5" fill="none"/>
+        <rect x="4" y="32" width="12" height="12" rx="2" stroke="white" stroke-width="2.5" fill="none"/>
+        <line x1="6" y1="24" x2="12" y2="24" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="18" y1="24" x2="30" y2="24" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="36" y1="24" x2="42" y2="24" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="24" y1="6" x2="24" y2="12" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="24" y1="18" x2="24" y2="30" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="24" y1="36" x2="24" y2="42" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+      <span>Ouvrir la caméra</span>
+      <small>Scan code-barres automatique</small>
+    </button>
+    <div class="divider"><span>ou saisie manuelle</span></div>
+    <div class="manual-row">
+      <input type="text" id="scanInput" placeholder="EX: 280906RN2D" oninput="this.value=this.value.toUpperCase()" onkeydown="if(event.key==='Enter')searchRef()">
+      <button class="go-btn" onclick="searchRef()">OK</button>
+    </div>
+    <div id="scanResults"></div>
+  </div>
+</div>
+
+<div id="page-stats" class="page">
+  <div class="stats-section" style="padding-left:0;padding-right:0;">
+    <div class="stats-grid" style="padding:0 16px;margin-bottom:12px;">
+      <div class="stat-card"><div class="stat-label">Total lignes</div><div class="stat-num" id="ss-tot">—</div></div>
+      <div class="stat-card"><div class="stat-label">Commandé</div><div class="stat-num red" id="ss-cmd">—</div></div>
+      <div class="stat-card"><div class="stat-label">Reçu complet</div><div class="stat-num green" id="ss-rec">—</div></div>
+      <div class="stat-card"><div class="stat-label">Urgent actif</div><div class="stat-num orange" id="ss-urg">—</div></div>
+    </div>
+    <div style="padding:0 16px;">
+      <div class="prog-card">
+        <div class="prog-label">Taux de reception global</div>
+        <div class="prog-bg"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+        <div class="prog-pct" id="progPct">0%</div>
+      </div>
+      <div class="wait-card">
+        <div class="wait-title">Commandes en attente</div>
+        <div id="waitList"><div style="font-size:13px;color:#bbb;">Chargement...</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="scannerModal" class="open" style="display:none;">
+  <video id="scannerVideo" autoplay playsinline muted></video>
+  <div class="scanner-overlay">
+    <div class="scanner-frame">
+      <div class="scanner-laser"></div>
+    </div>
+    <div class="scanner-hint">Centrez le code-barres dans le cadre</div>
+  </div>
+  <button class="scanner-close" onclick="closeScanner()">&#x2715;</button>
+  <div class="scanner-status" id="scannerStatus">Initialisation camera...</div>
+</div>
+
+<div class="modal-wrap" id="modalWrap" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="m-ref" id="mRef"></div>
+    <div class="m-desig" id="mDesig"></div>
+    <div class="m-grid">
+      <div class="m-item"><div class="ml">N° OR</div><div class="mv" id="mOR"></div></div>
+      <div class="m-item"><div class="ml">Client</div><div class="mv" id="mCli"></div></div>
+      <div class="m-item"><div class="ml">Qte commandee</div><div class="mv" id="mQc"></div></div>
+      <div class="m-item"><div class="ml">Qte recue</div><div class="mv" id="mQr"></div></div>
+      <div class="m-item"><div class="ml">Onglet</div><div class="mv" id="mOng"></div></div>
+      <div class="m-item"><div class="ml">Urgence</div><div class="mv" id="mUrg"></div></div>
+    </div>
+    <div class="sec-lbl">Nouveau statut</div>
+    <div class="sopt-grid">
+      <div class="sopt" data-s="EN ATTENTE" onclick="selS(this)">En attente</div>
+      <div class="sopt" data-s="COMMANDÉ" onclick="selS(this)">Commande</div>
+      <div class="sopt" data-s="REÇU PARTIEL" onclick="selS(this)">Recu partiel</div>
+      <div class="sopt" data-s="REÇU COMPLET" onclick="selS(this)">Recu complet</div>
+      <div class="sopt" data-s="LIVRÉ CLIENT" onclick="selS(this)">Livre client</div>
+      <div class="sopt" data-s="ANNULÉ" onclick="selS(this)">Annule</div>
+    </div>
+    <div class="sec-lbl">Notes</div>
+    <input type="text" class="notes-in" id="mNotes" placeholder="Ajouter une note...">
+    <div class="m-btns">
+      <button class="btn-c" onclick="closeModal()">Annuler</button>
+      <button class="btn-s" id="btnSave" onclick="saveStatut()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/@zxing/library@0.19.1/umd/index.min.js"></script>
+<script>
+const API='https://script.google.com/a/macros/gueudet.fr/s/AKfycbz0oOSw1xFOEki0Okwtl8MeDOHceIstPaRZy9vcqZZS15zuXFh7iDQ7QfO8kwZLiPGl/exec';
+let allData=[], currentFilter='tous', currentOnglet='tous', currentIdx=null, selectedStatut=null, codeReader=null, scanActive=false;
+
+const manifestData={name:'Nissan Commandes',short_name:'Nissan',start_url:window.location.href,display:'standalone',background_color:'#ffffff',theme_color:'#C3272B',icons:[{src:'https://raw.githubusercontent.com/twitter/twemoji/master/assets/72x72/1f697.png',sizes:'72x72',type:'image/png'}]};
+const blob=new Blob([JSON.stringify(manifestData)],{type:'application/json'});
+document.getElementById('manifestLink').href=URL.createObjectURL(blob);
+
+function showPage(name,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  if(name==='scan') setTimeout(()=>document.getElementById('scanInput').focus(),200);
+}
+
+async function loadData(){
+  document.getElementById('listContainer').innerHTML='<div class="loader"><div class="spinner"></div><div style="color:#999;font-size:13px;">Connexion Google Sheets...</div></div>';
+  try{
+    const r=await fetch(API+'?t='+Date.now());
+    const json=await r.json();
+    allData=Array.isArray(json)?json.filter(d=>d.ref&&String(d.ref).trim()):[];
+    buildOnglets();
+    renderList();
+    updateStats();
+    showToast('OK — '+allData.length+' lignes chargees');
+  }catch(e){
+    document.getElementById('listContainer').innerHTML='<div class="empty">Impossible de charger.<br>Verifiez votre connexion<br>et les droits du script.</div>';
+    showToast('Erreur connexion',true);
+  }
+}
+
+function buildOnglets(){
+  const onglets=[...new Set(allData.map(d=>d.onglet).filter(Boolean))];
+  document.getElementById('ongletRow').innerHTML=
+    '<div class="och active" onclick="setOng(this,\'tous\')">Tous</div>'+
+    onglets.map(o=>`<div class="och" onclick="setOng(this,'${o}')">${o}</div>`).join('');
+}
+
+function setOng(el,v){
+  document.querySelectorAll('.och').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active'); currentOnglet=v; renderList();
+}
+function setFilter(el,v){
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active'); currentFilter=v; renderList();
+}
+
+function getFiltered(){
+  const q=(document.getElementById('searchInput').value||'').toLowerCase();
+  return allData.filter(d=>{
+    const mO=currentOnglet==='tous'||d.onglet===currentOnglet;
+    const mF=currentFilter==='tous'||(currentFilter==='urgent'?d.urgence==='URGENT':d.statut===currentFilter);
+    const mS=!q||String(d.ref).toLowerCase().includes(q)||String(d.or).toLowerCase().includes(q)||String(d.client).toLowerCase().includes(q);
+    return mO&&mF&&mS;
+  });
+}
+
+function bc(d){
+  if(d.urgence==='URGENT'&&d.statut!=='REÇU COMPLET') return 'b-urgent';
+  if(d.statut==='COMMANDÉ') return 'b-cmd';
+  if(d.statut==='REÇU COMPLET') return 'b-recu';
+  if(d.statut==='REÇU PARTIEL') return 'b-partiel';
+  if(d.statut==='LIVRÉ CLIENT') return 'b-livre';
+  return 'b-attente';
+}
+function bl(d){
+  if(d.urgence==='URGENT'&&d.statut!=='REÇU COMPLET') return 'URGENT';
+  return d.statut||'—';
+}
+
+function renderList(){
+  const items=getFiltered();
+  document.getElementById('s-enc').textContent=allData.filter(d=>d.statut==='COMMANDÉ').length;
+  document.getElementById('s-urg').textContent=allData.filter(d=>d.urgence==='URGENT'&&d.statut==='COMMANDÉ').length;
+  const el=document.getElementById('listContainer');
+  if(!items.length){el.innerHTML='<div class="empty">Aucune commande trouvee</div>';return;}
+  el.innerHTML=items.slice(0,100).map(d=>{
+    const idx=allData.indexOf(d);
+    return`<div class="card${d.urgence==='URGENT'?' urgent':''}" onclick="openModal(${idx})">
+      <div class="card-top"><div class="ref">${d.ref}</div><span class="badge ${bc(d)}">${bl(d)}</span></div>
+      <div class="card-or">OR: ${d.or||'—'}${d.client?' — '+d.client:''}<span style="color:#ddd;margin-left:8px;font-size:11px;">${d.onglet||''}</span></div>
+      <div class="card-meta"><span>Cmd: ${d.qteCmd||0}</span><span>Recu: ${d.qteRecu||0}</span>${d.notes?`<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:140px;">${d.notes}</span>`:''}</div>
+    </div>`;
+  }).join('')+(items.length>100?`<div style="text-align:center;padding:12px;font-size:12px;color:#bbb;">+${items.length-100} — affinez la recherche</div>`:'');
+}
+
+function openModal(idx){
+  currentIdx=idx;
+  const d=allData[idx];
+  document.getElementById('mRef').textContent=d.ref;
+  document.getElementById('mDesig').textContent=d.desig||'';
+  document.getElementById('mOR').textContent=d.or||'—';
+  document.getElementById('mCli').textContent=d.client||'—';
+  document.getElementById('mQc').textContent=d.qteCmd||0;
+  document.getElementById('mQr').textContent=d.qteRecu||0;
+  document.getElementById('mOng').textContent=d.onglet||'—';
+  document.getElementById('mUrg').textContent=d.urgence||'NORMAL';
+  document.getElementById('mNotes').value=d.notes||'';
+  selectedStatut=d.statut;
+  document.querySelectorAll('.sopt').forEach(o=>o.classList.toggle('sel',o.dataset.s===d.statut));
+  document.getElementById('modalWrap').classList.add('open');
+}
+
+function selS(el){
+  document.querySelectorAll('.sopt').forEach(o=>o.classList.remove('sel'));
+  el.classList.add('sel'); selectedStatut=el.dataset.s;
+}
+function closeModal(){document.getElementById('modalWrap').classList.remove('open');currentIdx=null;}
+
+async function saveStatut(){
+  if(currentIdx===null) return;
+  const d=allData[currentIdx];
+  const notes=document.getElementById('mNotes').value;
+  const payload={onglet:d.onglet,or:String(d.or),ref:String(d.ref),statut:selectedStatut,notes};
+  document.getElementById('btnSave').textContent='...';
+  try{
+    await fetch(API,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    allData[currentIdx].statut=selectedStatut;
+    allData[currentIdx].notes=notes;
+    if(selectedStatut==='REÇU COMPLET') allData[currentIdx].qteRecu=allData[currentIdx].qteCmd;
+    closeModal(); renderList(); updateStats();
+    showToast('Statut mis a jour : '+selectedStatut);
+  }catch(e){showToast('Erreur — reessayez',true);}
+  document.getElementById('btnSave').textContent='Enregistrer';
+}
+
+function searchRef(){
+  const val=document.getElementById('scanInput').value.trim().toUpperCase();
+  const el=document.getElementById('scanResults');
+  if(!val){el.innerHTML='';return;}
+  const found=allData.filter(d=>String(d.ref).toUpperCase().includes(val));
+  if(!found.length){el.innerHTML='<div class="empty" style="padding:20px;">Reference non trouvee</div>';return;}
+  el.innerHTML=found.slice(0,6).map(d=>{
+    const idx=allData.indexOf(d);
+    return`<div class="card${d.urgence==='URGENT'?' urgent':''}" onclick="openModal(${idx})">
+      <div class="card-top"><div class="ref">${d.ref}</div><span class="badge ${bc(d)}">${bl(d)}</span></div>
+      <div class="card-or">OR: ${d.or||'—'}${d.client?' — '+d.client:''}</div>
+      <div class="card-meta"><span>Cmd: ${d.qteCmd||0}</span><span>Recu: ${d.qteRecu||0}</span></div>
+    </div>`;
+  }).join('');
+}
+
+function updateStats(){
+  const total=allData.length,cmd=allData.filter(d=>d.statut==='COMMANDÉ').length;
+  const recu=allData.filter(d=>d.statut==='REÇU COMPLET').length;
+  const urg=allData.filter(d=>d.urgence==='URGENT'&&d.statut==='COMMANDÉ').length;
+  const pct=total?Math.round(recu/total*100):0;
+  document.getElementById('ss-tot').textContent=total;
+  document.getElementById('ss-cmd').textContent=cmd;
+  document.getElementById('ss-rec').textContent=recu;
+  document.getElementById('ss-urg').textContent=urg;
+  document.getElementById('progFill').style.width=pct+'%';
+  document.getElementById('progPct').textContent=pct+'% recu';
+  const waiting=allData.filter(d=>d.statut==='COMMANDÉ');
+  document.getElementById('waitList').innerHTML=!waiting.length
+    ?'<div style="font-size:13px;color:#bbb;">Aucune commande en attente</div>'
+    :waiting.slice(0,12).map(d=>`<div class="wait-item"><span class="wi-ref">${d.ref}</span><span class="wi-right">OR ${d.or}${d.urgence==='URGENT'?' <span style="color:#C3272B;font-weight:700;">!</span>':''}</span></div>`).join('')
+    +(waiting.length>12?`<div style="font-size:11px;color:#bbb;padding-top:6px;text-align:center;">+${waiting.length-12} autres</div>`:'');
+}
+
+async function openScanner(){
+  if(!window.ZXing){showToast('Librairie scan en cours de chargement...',false);return;}
+  document.getElementById('scannerModal').style.display='flex';
+  document.getElementById('scannerStatus').textContent='Ouverture camera...';
+  try{
+    codeReader=new ZXing.BrowserMultiFormatReader();
+    const devices=await ZXing.BrowserCodeReader.listVideoInputDevices();
+    const back=devices.find(d=>/back|rear|environment/i.test(d.label))||devices[devices.length-1];
+    const deviceId=back?back.deviceId:undefined;
+    scanActive=true;
+    document.getElementById('scannerStatus').textContent='Pointez vers le code-barres';
+    await codeReader.decodeFromVideoDevice(deviceId,'scannerVideo',async(result,err)=>{
+      if(result&&scanActive){
+        scanActive=false;
+        const val=result.getText().toUpperCase();
+        document.getElementById('scannerStatus').textContent='Lu : '+val;
+        navigator.vibrate&&navigator.vibrate(100);
+        await new Promise(r=>setTimeout(r,400));
+        closeScanner();
+        document.getElementById('scanInput').value=val;
+        showPage('scan',document.querySelectorAll('.tab')[1]);
+        searchRef();
+        const found=allData.findIndex(d=>String(d.ref).toUpperCase()===val);
+        if(found>=0) setTimeout(()=>openModal(found),300);
+        else showToast('Reference scannee : '+val+' — non trouvee',false);
+      }
+    });
+  }catch(e){
+    document.getElementById('scannerStatus').textContent='Erreur : '+e.message;
+    showToast('Impossible d\'acceder a la camera',true);
+  }
+}
+
+function closeScanner(){
+  scanActive=false;
+  if(codeReader){try{codeReader.reset();}catch(e){}}
+  codeReader=null;
+  document.getElementById('scannerModal').style.display='none';
+  const v=document.getElementById('scannerVideo');
+  if(v.srcObject){v.srcObject.getTracks().forEach(t=>t.stop());v.srcObject=null;}
+}
+
+function showToast(msg,err=false){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.className='toast '+(err?'err':'ok')+' show';
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+loadData();
+</script>
+</body>
+</html>
